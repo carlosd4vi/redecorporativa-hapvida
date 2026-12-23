@@ -212,6 +212,10 @@ export function PostCard({
     type: "post" | "comment" | "reply";
     id: string;
   } | null>(null);
+  const [previewImage, setPreviewImage] = useState<{
+  src: string;
+  alt: string;
+} | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const [showModalEmojis, setShowModalEmojis] = useState(false);
@@ -335,14 +339,23 @@ export function PostCard({
 
   // Trava o scroll apenas para os sub-modais locais sem conflitar com o ModalScrollLock do layout
   useEffect(() => {
-    const isLocalModalOpen = Boolean(viewingReactionsComment || isShareModalOpen || confirmDelete);
+    const isLocalModalOpen = Boolean(viewingReactionsComment || isShareModalOpen || confirmDelete || previewImage);
 
     if (isLocalModalOpen) {
       document.body.style.overflow = "hidden";
     } else if (!activeModalTab && !searchParams.get("postId")) {
       document.body.style.overflow = "";
     }
-  }, [viewingReactionsComment, isShareModalOpen, confirmDelete, activeModalTab, searchParams]);
+  }, [viewingReactionsComment, isShareModalOpen, confirmDelete, activeModalTab, searchParams, previewImage]);
+
+  useEffect(() => {
+  if (!previewImage) return;
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Escape") setPreviewImage(null);
+  };
+  window.addEventListener("keydown", handleKeyDown);
+  return () => window.removeEventListener("keydown", handleKeyDown);
+}, [previewImage]);
 
   const handleSelectReaction = async (reaction: ReactionType) => {
     setShowReactionPicker(false);
@@ -1325,25 +1338,37 @@ const handleUpdateComment = async (commentId: string) => {
 
                   {post.sharedPost.imageUrl && (
                     <img
-                      src={post.sharedPost.imageUrl}
-                      alt={post.sharedPost.imageAlt || `Publicação de ${post.sharedPost.author}`}
-                      className="mt-2 w-full aspect-video object-cover rounded-md border border-light-outline-variant dark:border-[#444653]"
+                    src={post.sharedPost.imageUrl}
+                    alt={post.sharedPost.imageAlt || `Publicação de ${post.sharedPost.author}`}
+                    onClick={() =>
+                      setPreviewImage({
+                        src: post.sharedPost!.imageUrl!,
+                        alt: post.sharedPost!.imageAlt || `Publicação de ${post.sharedPost!.author}`,
+                      })
+                    }
+                    className="mt-2 w-full aspect-video object-cover rounded-md border border-light-outline-variant dark:border-[#444653] cursor-zoom-in hover:opacity-95 transition-opacity"
                     />
-                  )}
+                    )}
                 </>
               )}
             </div>
           )}
 
           {post.imageUrl && (
-            <div className="w-full overflow-hidden rounded-lg bg-light-surface-container">
-              <img
-              src={post.imageUrl}
-              alt="Imagem da postagem"
-              className="w-full h-auto max-h-[520px] object-contain mx-auto"
-              />
-              </div>
-          )}
+  <div className="w-full overflow-hidden rounded-lg bg-light-surface-container mt-2">
+    <img
+      src={post.imageUrl}
+      alt={post.imageAlt || "Imagem da postagem"}
+      onClick={() =>
+        setPreviewImage({
+          src: post.imageUrl!,
+          alt: post.imageAlt || "Imagem da postagem",
+        })
+      }
+      className="w-full h-auto max-h-[520px] object-contain mx-auto cursor-zoom-in hover:opacity-95 transition-opacity"
+    />
+  </div>
+)}
         </div>
 
         {/* 3. Barra de Métricas */}
@@ -2007,6 +2032,34 @@ const handleUpdateComment = async (commentId: string) => {
           </div>
         </div>
       )}
+      {/* MODAL: Preview da imagem em tela cheia */}
+{previewImage && (
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-label="Visualizar imagem"
+    className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-4 backdrop-blur-xs"
+    onClick={() => setPreviewImage(null)}
+  >
+    <button
+      type="button"
+      onClick={() => setPreviewImage(null)}
+      aria-label="Fechar visualização"
+      className="absolute top-4 right-4 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
+    >
+      <span className="material-symbols-outlined text-[24px] block">
+        close
+      </span>
+    </button>
+
+    <img
+      src={previewImage.src}
+      alt={previewImage.alt}
+      onClick={(e) => e.stopPropagation()}
+      className="max-w-[95vw] max-h-[90vh] w-auto h-auto object-contain rounded-lg shadow-2xl"
+    />
+  </div>
+)}
     </>
   );
 }
