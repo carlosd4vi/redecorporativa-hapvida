@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+@theme {
+  /* Cores da Marca e Semânticas */
+  --color-hapvida-blue: #0038A8;
+  --color-hapvida-orange: #FF6B2B;
+  --color-hapvida-gold: #F9B200;
+  --color-hapvida-cream: #F5F4EE;
+  --color-libras-blue: #1A73E8;
+  --color-success: #137333;
+  --color-on-success: #FFFFFF;
+  --color-warning: #B06000;
+  --color-on-warning: #FFFFFF;
+
+  /* Light Theme Tokens */
+  --color-light-primary: #0038A8;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #DCE1FF;
+  --color-light-on-primary-container: #00164F;
+  --color-light-secondary: #A83900;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FFDBCE;
+  --color-light-on-secondary-container: #380D00;
+  --color-light-tertiary: #7D5800;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #FFDEA9;
+  --color-light-on-tertiary-container: #271900;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #410002;
+  --color-light-background: #F1F3FC;
+  --color-light-on-background: #181C22;
+  --color-light-surface: #F9F9FF;
+  --color-light-surface-dim: #D7DAE3;
+  --color-light-surface-bright: #FFFFFF;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F1F3FC;
+  --color-light-surface-container: #EBEDF7;
+  --color-light-surface-container-high: #E6E8F1;
+  --color-light-surface-container-highest: #E0E2EB;
+  --color-light-on-surface: #181C22;
+  --color-light-surface-variant: #E0E1F2;
+  --color-light-on-surface-variant: #444653;
+  --color-light-outline: #747685;
+  --color-light-outline-variant: #C4C5D5;
+
+  /* Espaçamentos (Gutters) */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 40px;
+  --spacing-page-margin: 24px;
+
+  /* Bordas */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Fontes */
+  --font-display: var(--font-alatsi), sans-serif;
+  --font-headline: var(--font-alatsi), sans-serif;
+  --font-title: var(--font-instrument-sans), sans-serif;
+  --font-body: var(--font-instrument-sans), sans-serif;
+  --font-label: var(--font-instrument-sans), sans-serif;
+  --font-mono: var(--font-spline-mono), monospace;
+
+  /* Tamanhos de Texto */
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 24px;
+  --text-title-lg--font-weight: 700;
+
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--font-weight: 400;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.2px;
+  --text-label-md--font-weight: 600;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
