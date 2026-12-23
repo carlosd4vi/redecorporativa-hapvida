@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { API_URL, fetchCurrentUser } from "@/lib/api";
 import Image from "next/image";
@@ -169,12 +170,12 @@ export default function HomePage() {
                   <p className="font-body text-body-md text-light-on-surface">
                     Dúvidas no acesso? Veja o passo a passo.
                   </p>
-                  <a
-                    href="#manual"
+                  <Link
+                    href="/manual"
                     className="font-label text-label-md text-light-primary underline hover:text-light-on-primary-container"
                   >
                     Acessar manual
-                  </a>
+                  </Link>
                 </div>
               </div>
 
