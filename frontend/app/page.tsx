@@ -24,7 +24,7 @@ export default function HomePage() {
 
   useEffect(() => {
     fetchCurrentUser().then((user) => {
-      if (user) router.replace("/Início");
+      if (user) router.replace("/feed");
     });
   }, [router]);
 
