@@ -64,8 +64,8 @@ def _set_auth_cookie(
         key=COOKIE_NAME,
         value=token,
         httponly=True,
-        samesite="lax",
-        secure=False,  # Em produção com HTTPS, alterar para True
+        samesite="none",
+        secure=True,  # Em produção com HTTPS, alterar para True
         max_age=max_age or (settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60),
         path="/",
     )
