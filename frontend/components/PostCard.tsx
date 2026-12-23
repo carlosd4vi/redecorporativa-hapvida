@@ -122,6 +122,43 @@ function toProfileUsername(name: string, explicitUsername?: string): string {
     .replace(/\s+/g, ".");
 }
 
+const URL_REGEX = /(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi;
+
+function renderTextWithLinks(text: string): React.ReactNode[] {
+  const parts = text.split(URL_REGEX);
+
+  return parts.map((part, index) => {
+    if (!part) return null;
+
+    if (/^(https?:\/\/|www\.)/i.test(part)) {
+      const cleanUrl = part.replace(/[.,!?;:)\]]+$/, "");
+      const trailing = part.slice(cleanUrl.length);
+      const href = cleanUrl.startsWith("http")
+        ? cleanUrl
+        : `https://${cleanUrl}`;
+
+      if (!/^https?:\/\//i.test(href)) return part;
+
+      return (
+        <React.Fragment key={index}>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="text-light-primary dark:text-[#B6C4FF] underline break-all hover:opacity-80"
+          >
+            {cleanUrl}
+          </a>
+          {trailing}
+        </React.Fragment>
+      );
+    }
+
+    return part;
+  });
+}
+
 export function PostCard({
   post,
   currentUserInitial = "CD",
@@ -679,7 +716,7 @@ const handleUpdateComment = async (commentId: string) => {
                 </form>
               ) : (
                 <p className="font-body text-body-md text-light-on-surface dark:text-[#E0E2EB] mt-0.5">
-                  {comment.text}
+                  {renderTextWithLinks(comment.text)}
                 </p>
               )}
             </div>
@@ -942,7 +979,7 @@ const handleUpdateComment = async (commentId: string) => {
                           </form>
                         ) : (
                           <p className="font-body text-body-md text-light-on-surface dark:text-[#E0E2EB] mt-0.5">
-                            {rep.text}
+                            {renderTextWithLinks(rep.text)}
                           </p>
                         )}
                       </div>
@@ -1183,16 +1220,30 @@ const handleUpdateComment = async (commentId: string) => {
                 </button>
               </div>
             </form>
-          ) : isFullView ? (
-            <p className="font-body text-body-md text-light-on-surface dark:text-[#E0E2EB] whitespace-pre-line text-pretty">
-              {postContent}
+            ) : isFullView ? (
+            <p className="font-body text-body-md text-light-on-surface dark:text-[#E0E2EB] whitespace-pre-line text-pretty break-words">
+              {renderTextWithLinks(postContent)}
             </p>
           ) : (
-            <Link href={`/post/${post.id}`} onClick={saveScrollPosition} className="block group">
-              <p className="font-body text-body-md text-light-on-surface dark:text-[#E0E2EB] whitespace-pre-line text-pretty group-hover:opacity-90 transition-opacity">
-                {postContent}
+            <div
+              role="link"
+              tabIndex={0}
+              onClick={() => {
+                saveScrollPosition();
+                router.push(`/post/${post.id}`);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  saveScrollPosition();
+                  router.push(`/post/${post.id}`);
+                }
+              }}
+              className="block group cursor-pointer"
+            >
+              <p className="font-body text-body-md text-light-on-surface dark:text-[#E0E2EB] whitespace-pre-line text-pretty break-words group-hover:opacity-90 transition-opacity">
+                {renderTextWithLinks(postContent)}
               </p>
-            </Link>
+            </div>
           )}
 
           {/* Bloco do Post Original Compartilhado (se houver) */}
@@ -1269,7 +1320,7 @@ const handleUpdateComment = async (commentId: string) => {
                   </div>
 
                   <p className="mt-2 font-body text-body-md text-light-on-surface dark:text-[#E0E2EB] whitespace-pre-line text-pretty">
-                    {post.sharedPost.content}
+                    {renderTextWithLinks(post.sharedPost.content)}
                   </p>
 
                   {post.sharedPost.imageUrl && (
@@ -1285,11 +1336,13 @@ const handleUpdateComment = async (commentId: string) => {
           )}
 
           {post.imageUrl && (
-            <img
+            <div className="w-full overflow-hidden rounded-lg bg-light-surface-container">
+              <img
               src={post.imageUrl}
-              alt={post.imageAlt || `Publicação de ${post.author}`}
-              className="mt-gutter-md w-full aspect-video object-cover rounded-md border border-light-outline-variant dark:border-[#444653]"
-            />
+              alt="Imagem da postagem"
+              className="w-full h-auto max-h-[520px] object-contain mx-auto"
+              />
+              </div>
           )}
         </div>
 
