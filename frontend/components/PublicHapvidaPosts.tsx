@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { renderTextWithLinks } from "@/lib/renderTextWithLinks";
 import { API_URL } from "@/lib/api";
 
 interface PublicPost {
@@ -120,15 +121,17 @@ export function PublicHapvidaPosts() {
           {/* Conteúdo */}
           <div className="px-gutter-md pb-gutter-sm">
             <p className="font-body text-body-md text-light-on-surface dark:text-[#E0E2EB] whitespace-pre-line text-pretty">
-              {post.content}
+              {renderTextWithLinks(post.content)}
             </p>
 
             {post.imageUrl && (
-              <img
+              <div className="w-full overflow-hidden rounded-lg bg-light-surface-container">
+                <img
                 src={post.imageUrl}
-                alt={`Comunicado oficial de ${post.author}`}
-                className="mt-3 w-full aspect-video object-cover rounded-md border border-light-outline-variant dark:border-[#444653]"
-              />
+                alt="Imagem da postagem"
+                className="w-full h-auto max-h-[520px] object-contain mx-auto"
+                />
+                </div>
             )}
           </div>
 
