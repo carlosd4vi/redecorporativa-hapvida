@@ -310,5 +310,11 @@ def change_password(
 
 @router.post("/logout")
 def logout(response: Response):
-    response.delete_cookie(key=COOKIE_NAME, path="/")
+    response.delete_cookie(
+        key=COOKIE_NAME,
+        path="/",
+        httponly=True,
+        secure=True,
+        samesite="none",
+    )
     return {"message": "Logout realizado com sucesso."}
