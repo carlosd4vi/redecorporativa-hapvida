@@ -15,6 +15,14 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: "https://redecorporativo-hapvida.onrender.com/:path*",
+      },
+    ];
+  },
 };
 
 export default nextConfig;
