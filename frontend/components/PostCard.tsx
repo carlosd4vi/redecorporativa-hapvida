@@ -569,6 +569,7 @@ const handleUpdateComment = async (commentId: string) => {
           {/* Avatar (sem o selo aqui dentro) */}
           <Link
             href={commentAuthorUrl}
+            onClick={saveScrollPosition}
             className="shrink-0 mt-0.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
           >
             {commentAvatar ? (
@@ -592,6 +593,7 @@ const handleUpdateComment = async (commentId: string) => {
                   <div className="flex items-center gap-1">
                     <Link
                       href={commentAuthorUrl}
+                      onClick={saveScrollPosition}
                       className="font-label text-label-md text-light-on-surface dark:text-[#E0E2EB] hover:underline"
                     >
                       {comment.author}
@@ -840,7 +842,7 @@ const handleUpdateComment = async (commentId: string) => {
 
                   return (
                     <div key={rep.id} className="flex items-start gap-2">
-                      <Link href={replyAuthorUrl} className="shrink-0 rounded-full">
+                      <Link href={replyAuthorUrl} onClick={saveScrollPosition} className="shrink-0 rounded-full">
                         {rep.avatarUrl ? (
                           <img
                             src={rep.avatarUrl}
@@ -859,6 +861,7 @@ const handleUpdateComment = async (commentId: string) => {
                           <div className="flex items-center gap-1 min-w-0">
                             <Link
                               href={replyAuthorUrl}
+                              onClick={saveScrollPosition}
                               className="font-label text-label-md text-light-on-surface dark:text-[#E0E2EB] hover:underline truncate"
                             >
                               {rep.author}
@@ -1043,6 +1046,7 @@ const handleUpdateComment = async (commentId: string) => {
           <div className="flex items-start gap-gutter-md min-w-0">
             <Link
               href={postAuthorUrl}
+              onClick={saveScrollPosition}
               className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
             >
               {post.avatarUrl ? (
@@ -1062,6 +1066,7 @@ const handleUpdateComment = async (commentId: string) => {
               <div className="flex items-center gap-1">
                 <Link
                   href={postAuthorUrl}
+                  onClick={saveScrollPosition}
                   className="font-title text-title-md text-light-on-surface dark:text-[#E0E2EB] hover:underline truncate"
                 >
                   {post.author}
@@ -1277,6 +1282,7 @@ const handleUpdateComment = async (commentId: string) => {
                         post.sharedPost.author,
                         post.sharedPost.authorUsername
                       )}`}
+                      onClick={saveScrollPosition}
                       className="shrink-0 rounded-full"
                     >
                       {post.sharedPost.avatarUrl ? (
@@ -1299,6 +1305,7 @@ const handleUpdateComment = async (commentId: string) => {
                             post.sharedPost.author,
                             post.sharedPost.authorUsername
                           )}`}
+                          onClick={saveScrollPosition}
                           className="font-title text-label-lg text-light-on-surface dark:text-[#E0E2EB] hover:underline truncate"
                         >
                           {post.sharedPost.author}
@@ -1693,6 +1700,7 @@ const handleUpdateComment = async (commentId: string) => {
                         <Link
                           key={item.id}
                           href={reactionUserUrl}
+                          onClick={saveScrollPosition}
                           className="flex items-center justify-between gap-3 py-1.5 rounded-lg px-2 -mx-2 hover:bg-light-surface-container-low dark:hover:bg-[#272A31] transition-colors"
                         >
                           <div className="flex items-center gap-3 min-w-0">
@@ -1852,7 +1860,10 @@ const handleUpdateComment = async (commentId: string) => {
                     <Link
                       key={item.id}
                       href={commentReactionUserUrl}
-                      onClick={() => setViewingReactionsComment(null)}
+                      onClick={() => {
+                        saveScrollPosition();
+                        setViewingReactionsComment(null);
+                      }}
                       className="flex items-center gap-3 py-1.5 px-2 -mx-2 rounded-lg hover:bg-light-surface-container-low dark:hover:bg-[#272A31] transition-colors"
                     >
                       <div className="relative shrink-0">
