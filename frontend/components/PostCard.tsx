@@ -195,6 +195,32 @@ export function PostCard({
       setShowReactionPicker(false);
     }, 400);
   };
+const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+const didLongPressRef = useRef(false);
+
+const handleTouchStartReaction = () => {
+  didLongPressRef.current = false;
+  longPressTimerRef.current = setTimeout(() => {
+    didLongPressRef.current = true;
+    setShowReactionPicker(true);
+  }, 400);
+};
+
+const handleTouchEndReaction = () => {
+  if (longPressTimerRef.current) {
+    clearTimeout(longPressTimerRef.current);
+    longPressTimerRef.current = null;
+  }
+};
+
+const handleReactionClick = () => {
+  // Se acabou de segurar para abrir o menu, não executa o curtir/descurtir
+  if (didLongPressRef.current) {
+    didLongPressRef.current = false;
+    return;
+  }
+  handleSelectReaction(userReaction ?? "like");
+};
 
   const [comments, setComments] = useState<PostComment[]>(post.comments ?? []);
   const [commentsCount, setCommentsCount] = useState(
@@ -1447,6 +1473,11 @@ const handleUpdateComment = async (commentId: string) => {
             onMouseLeave={handleMouseLeavePicker}
           >
             {showReactionPicker && (
+              <>
+              <div
+              className="fixed inset-0 z-10 sm:hidden"
+              onClick={() => setShowReactionPicker(false)}
+              />
               <div
                 role="toolbar"
                 aria-label="Escolha uma reação"
@@ -1466,18 +1497,24 @@ const handleUpdateComment = async (commentId: string) => {
                   </button>
                 ))}
               </div>
+              </>
             )}
 
             <button
-              type="button"
-              onClick={() => handleSelectReaction(userReaction ?? "like")}
-              aria-pressed={Boolean(userReaction)}
-              className={`w-full py-2 rounded-md inline-flex items-center justify-center gap-2 font-label text-label-lg transition-colors ${
-                userReaction
-                  ? `${REACTIONS_CONFIG[userReaction].colorClass} bg-light-primary-container/30`
-                  : "text-light-on-surface-variant dark:text-[#C4C5D5] hover:bg-light-surface-container dark:hover:bg-[#272A31]"
+            type="button"
+            onClick={handleReactionClick}
+            onTouchStart={handleTouchStartReaction}
+            onTouchEnd={handleTouchEndReaction}
+            onTouchMove={handleTouchEndReaction}
+            onTouchCancel={handleTouchEndReaction}
+            onContextMenu={(e) => e.preventDefault()}
+            aria-pressed={Boolean(userReaction)}
+            className={`w-full py-2 rounded-md inline-flex items-center justify-center gap-2 font-label text-label-lg transition-colors select-none ${
+              userReaction
+              ? `${REACTIONS_CONFIG[userReaction].colorClass} bg-light-primary-container/30`
+              : "text-light-on-surface-variant dark:text-[#C4C5D5] hover:bg-light-surface-container dark:hover:bg-[#272A31]"
               }`}
-            >
+              >
               {userReaction ? (
                 <>
                   <span className="text-[18px] leading-none">

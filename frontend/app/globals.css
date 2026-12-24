@@ -11,6 +11,14 @@
   }
 }
 
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
 @theme {
   /* Cores da Marca e Semânticas */
   --color-hapvida-blue: #0038A8;
