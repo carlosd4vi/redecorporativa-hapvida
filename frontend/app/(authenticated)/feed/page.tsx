@@ -6,7 +6,6 @@ import { CreatePostBox } from "@/components/CreatePostBox";
 import {
   PostCard,
   CorporatePost,
-  SharedPostSnapshot,
 } from "@/components/PostCard";
 
 export default function UserFeedPage() {
@@ -16,8 +15,6 @@ export default function UserFeedPage() {
   const [currentUserAvatar, setCurrentUserAvatar] = useState("");
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishError, setPublishError] = useState("");
-
-  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
 useEffect(() => {
   document.title = "Feed";

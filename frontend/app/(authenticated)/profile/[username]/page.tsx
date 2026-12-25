@@ -738,49 +738,50 @@ const openFollowModal = async (tab: "followers" | "following") => {
               </div>
 
               {/* Ação à direita */}
-           <div className="flex flex-wrap items-center gap-2">
-             {isOwnProfile ? (
-               <button
-                 type="button"
-                 onClick={handleOpenEditModal}
-                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-[#444653] font-label text-label-lg text-light-on-surface dark:text-[#E0E2EB] hover:bg-light-surface-container dark:hover:bg-[#272A31] transition-colors"
-               >
-                 <span className="material-symbols-outlined text-[18px]">
-                   edit
-                 </span>
-                 <span>Editar perfil</span>
-               </button>
-             ) : (
-               <>
-                 <button
-                 type="button"
-                 disabled={isTogglingFollow}
-                 onClick={handleToggleFollow}
-                 className={`inline-flex items-center gap-1.5 px-5 py-2 rounded-full font-label text-label-lg transition-colors disabled:opacity-70 ${
-                  isFollowing
-                  ? "border border-light-outline-variant dark:border-[#444653] text-light-on-surface dark:text-[#E0E2EB] hover:bg-light-surface-container dark:hover:bg-[#272A31]"
-                  : "bg-light-primary text-light-on-primary hover:bg-light-on-primary-container"
-                  }`}
-                  >
-                   <span className="material-symbols-outlined text-[18px]">
-                     {isFollowing ? "check" : "person_add"}
-                   </span>
-                   <span>{isFollowing ? "Seguindo" : "Seguir"}</span>
-                 </button>
+              {/* Ação à direita */}
+<div className="flex flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto sm:justify-end">
+  {isOwnProfile ? (
+    <button
+      type="button"
+      onClick={handleOpenEditModal}
+      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full border border-light-outline-variant dark:border-[#444653] font-label text-label-md sm:text-label-lg whitespace-nowrap text-light-on-surface dark:text-[#E0E2EB] hover:bg-light-surface-container dark:hover:bg-[#272A31] transition-colors"
+    >
+      <span className="material-symbols-outlined text-[16px] sm:text-[18px]">
+        edit
+      </span>
+      <span>Editar perfil</span>
+    </button>
+  ) : (
+    <>
+      <button
+        type="button"
+        disabled={isTogglingFollow}
+        onClick={handleToggleFollow}
+        className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-5 sm:py-2 rounded-full font-label text-label-md sm:text-label-lg whitespace-nowrap transition-colors disabled:opacity-70 ${
+          isFollowing
+            ? "border border-light-outline-variant dark:border-[#444653] text-light-on-surface dark:text-[#E0E2EB] hover:bg-light-surface-container dark:hover:bg-[#272A31]"
+            : "bg-light-primary text-light-on-primary hover:bg-light-on-primary-container"
+        }`}
+      >
+        <span className="material-symbols-outlined text-[16px] sm:text-[18px]">
+          {isFollowing ? "check" : "person_add"}
+        </span>
+        <span>{isFollowing ? "Seguindo" : "Seguir"}</span>
+      </button>
 
-                 <button
-                   type="button"
-                   onClick={handleOpenDirectChat}
-                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-outline-variant dark:border-[#444653] bg-light-surface-container-lowest dark:bg-[#272A31] font-label text-label-lg text-light-on-surface dark:text-[#E0E2EB] hover:bg-light-surface-container dark:hover:bg-[#31353C] transition-colors"
-                 >
-                   <span className="material-symbols-outlined text-[18px]">
-                     chat_bubble
-                   </span>
-                   <span>Enviar mensagem</span>
-                 </button>
-               </>
-             )}
-           </div>
+      <button
+        type="button"
+        onClick={handleOpenDirectChat}
+        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-light-outline-variant dark:border-[#444653] bg-light-surface-container-lowest dark:bg-[#272A31] font-label text-label-md sm:text-label-lg whitespace-nowrap text-light-on-surface dark:text-[#E0E2EB] hover:bg-light-surface-container dark:hover:bg-[#31353C] transition-colors"
+      >
+        <span className="material-symbols-outlined text-[16px] sm:text-[18px]">
+          chat_bubble
+        </span>
+        <span>Enviar mensagem</span>
+      </button>
+    </>
+  )}
+</div>
             </div>
 
             {/* Nome, Cargo e Seguidores/Seguindo */}
