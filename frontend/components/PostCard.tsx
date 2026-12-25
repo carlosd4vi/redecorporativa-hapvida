@@ -35,6 +35,7 @@ export interface CommentReply {
   avatarUrl?: string;
   text: string;
   time: string;
+  status?: "sending" | "error";
 }
 
 export interface PostComment {
@@ -52,6 +53,7 @@ export interface PostComment {
   userReaction?: ReactionType | null;
   reactionsList?: PostReactionUser[];
   replies?: CommentReply[];
+  status?: "sending" | "error";
 }
 
 export interface PostReactionUser {
@@ -384,8 +386,51 @@ const handleReactionClick = () => {
 }, [previewImage]);
 
   const handleSelectReaction = async (reaction: ReactionType) => {
-    setShowReactionPicker(false);
+  setShowReactionPicker(false);
 
+  // Salva o estado anterior para reverter caso dê erro
+  const prevReaction = userReaction;
+  const prevCount = reactionsCount;
+  const prevList = reactionsList;
+
+  const isSame = userReaction === reaction;
+  const nextReaction: ReactionType | null = isSame ? null : reaction;
+
+  const meUsername = currentUserUsername || toProfileUsername(currentUserName);
+  const withoutMe = reactionsList.filter(
+    (item) =>
+      item.id !== "temp-me" &&
+      (item.username
+        ? item.username !== meUsername
+        : item.name !== currentUserName)
+  );
+
+  // 1. Atualiza a interface IMEDIATAMENTE
+  setUserReaction(nextReaction);
+  setReactionsCount(
+    isSame
+      ? Math.max(0, reactionsCount - 1)
+      : userReaction
+      ? reactionsCount
+      : reactionsCount + 1
+  );
+  setReactionsList(
+    isSame
+      ? withoutMe
+      : [
+          {
+            id: "temp-me",
+            name: currentUserName,
+            username: meUsername,
+            role: currentUserRole,
+            initials: currentUserInitial,
+            avatarUrl: currentUserAvatar,
+            reaction,
+          },
+          ...withoutMe,
+        ]
+  );
+  try {
     const res = await fetch(`${API_URL}/posts/${post.id}/reactions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -393,21 +438,49 @@ const handleReactionClick = () => {
       body: JSON.stringify({ reaction }),
     });
 
-    if (res.ok) {
-      const updated: CorporatePost = await res.json();
-      setUserReaction(updated.userReaction ?? null);
-      setReactionsCount(updated.reactionsCount);
-      setReactionsList(updated.reactionsList ?? []);
-    }
-  };
+    if (!res.ok) throw new Error("Erro ao reagir");
+
+    const updated: CorporatePost = await res.json();
+    setUserReaction(updated.userReaction ?? null);
+    setReactionsCount(updated.reactionsCount);
+    setReactionsList(updated.reactionsList ?? []);
+  } catch {
+    // 3. Reverte se falhar
+    setUserReaction(prevReaction);
+    setReactionsCount(prevCount);
+    setReactionsList(prevList);
+  }
+};
 
   const handleAddComment = async (
-    text: string,
-    clearFn: (v: string) => void
-  ) => {
-    const trimmed = text.trim();
-    if (!trimmed) return;
+  text: string,
+  clearFn: (v: string) => void
+) => {
+  const trimmed = text.trim();
+  if (!trimmed) return;
 
+  const tempId = `temp-${Date.now()}`;
+  const optimisticComment: PostComment = {
+    id: tempId,
+    author: currentUserName,
+    authorUsername: currentUserUsername,
+    role: currentUserRole,
+    initials: currentUserInitial,
+    avatarUrl: currentUserAvatar,
+    text: trimmed,
+    time: "Agora",
+    reactionsCount: 0,
+    reactionsList: [],
+    replies: [],
+    status: "sending",
+  };
+
+  // 1. Mostra na tela e limpa o input imediatamente
+  setComments((prev) => [...prev, optimisticComment]);
+  setCommentsCount((prev) => prev + 1);
+  clearFn("");
+
+  try {
     const res = await fetch(`${API_URL}/posts/${post.id}/comments`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -415,13 +488,20 @@ const handleReactionClick = () => {
       body: JSON.stringify({ text: trimmed }),
     });
 
-    if (res.ok) {
-      const updated: CorporatePost = await res.json();
-      setComments(updated.comments ?? []);
-      setCommentsCount(updated.commentsCount);
-      clearFn("");
-    }
-  };
+    if (!res.ok) throw new Error("Erro ao comentar");
+
+    // 2. Deu certo: substitui pelos dados reais (sem status)
+    const updated: CorporatePost = await res.json();
+    setComments(updated.comments ?? []);
+    setCommentsCount(updated.commentsCount);
+  } catch {
+    // 3. Deu errado: marca "Erro ao enviar" e volta o contador
+    setComments((prev) =>
+      prev.map((c) => (c.id === tempId ? { ...c, status: "error" } : c))
+    );
+    setCommentsCount((prev) => Math.max(0, prev - 1));
+  }
+};
 
   const handleCommentReaction = (commentId: string, reaction: ReactionType) => {
     setHoveredCommentId(null);
@@ -459,34 +539,65 @@ const handleReactionClick = () => {
   };
 
   const handleAddReply = async (commentId: string) => {
-    const trimmed = replyText.trim();
-    if (!trimmed) return;
+  const trimmed = replyText.trim();
+  if (!trimmed) return;
 
-    try {
-      const res = await fetch(`${API_URL}/posts/${post.id}/comments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          text: trimmed,
-          parentCommentId: commentId,
-        }),
-      });
-
-      if (!res.ok) {
-        console.error("Erro ao responder:", res.status, await res.text());
-        return;
-      }
-
-      const updated: CorporatePost = await res.json();
-      setComments(updated.comments ?? []);
-      setCommentsCount(updated.commentsCount);
-      setReplyText("");
-      setReplyingToId(null);
-    } catch (err) {
-      console.error("Erro de rede ao responder:", err);
-    }
+  const tempId = `temp-reply-${Date.now()}`;
+  const optimisticReply: CommentReply = {
+    id: tempId,
+    author: currentUserName,
+    authorUsername: currentUserUsername,
+    role: currentUserRole,
+    initials: currentUserInitial,
+    avatarUrl: currentUserAvatar,
+    text: trimmed,
+    time: "Agora",
+    status: "sending",
   };
+
+  setComments((prev) =>
+    prev.map((c) =>
+      c.id === commentId
+        ? { ...c, replies: [...(c.replies ?? []), optimisticReply] }
+        : c
+    )
+  );
+  setCommentsCount((prev) => prev + 1);
+  setReplyText("");
+  setReplyingToId(null);
+
+  try {
+    const res = await fetch(`${API_URL}/posts/${post.id}/comments`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        text: trimmed,
+        parentCommentId: commentId,
+      }),
+    });
+
+    if (!res.ok) throw new Error("Erro ao responder");
+
+    const updated: CorporatePost = await res.json();
+    setComments(updated.comments ?? []);
+    setCommentsCount(updated.commentsCount);
+  } catch {
+    setComments((prev) =>
+      prev.map((c) =>
+        c.id === commentId
+          ? {
+              ...c,
+              replies: (c.replies ?? []).map((rep) =>
+                rep.id === tempId ? { ...rep, status: "error" } : rep
+              ),
+            }
+          : c
+      )
+    );
+    setCommentsCount((prev) => Math.max(0, prev - 1));
+  }
+};
 
 const handleUpdateComment = async (commentId: string) => {
     const trimmed = editingCommentText.trim();
@@ -761,6 +872,16 @@ const handleUpdateComment = async (commentId: string) => {
                 </p>
               )}
             </div>
+            {comment.status === "sending" && (
+  <span className="block px-2 mt-1 font-body text-[11px] text-light-on-surface-variant dark:text-[#C4C5D5]">
+    Enviando...
+  </span>
+)}
+{comment.status === "error" && (
+  <span className="block px-2 mt-1 font-body text-[11px] text-red-600 dark:text-red-400">
+    Erro ao enviar
+  </span>
+)}
 
             {/* Barra de Ações do Comentário */}
             <div className="flex items-center justify-between px-2 mt-1 text-[12px] font-label text-light-on-surface-variant dark:text-[#C4C5D5]">
@@ -851,8 +972,6 @@ const handleUpdateComment = async (commentId: string) => {
                 </button>
               )}
             </div>
-
-            {/* Respostas (Replies) do Comentário */}
             {/* Respostas (Replies) do Comentário */}
             {comment.replies && comment.replies.length > 0 && (
               <div className="mt-2 pl-3 border-l-2 border-light-outline-variant dark:border-[#444653] flex flex-col gap-2">
@@ -883,6 +1002,16 @@ const handleUpdateComment = async (commentId: string) => {
                       </Link>
 
                       <div className="flex-1 rounded-xl bg-light-surface-container-low/70 dark:bg-[#272A31]/70 px-3 py-2">
+                      {rep.status === "sending" && (
+  <span className="block px-1 mt-1 font-body text-[11px] text-light-on-surface-variant dark:text-[#C4C5D5]">
+    Enviando...
+  </span>
+)}
+{rep.status === "error" && (
+  <span className="block px-1 mt-1 font-body text-[11px] text-red-600 dark:text-red-400">
+    Erro ao enviar
+  </span>
+)}
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1 min-w-0">
                             <Link
