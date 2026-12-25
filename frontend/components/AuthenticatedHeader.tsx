@@ -412,7 +412,6 @@ export function AuthenticatedHeader() {
                 </span>
               )}
             </button>
-            </div>
 
             {notificationsOpen && (
               <>
@@ -495,6 +494,7 @@ export function AuthenticatedHeader() {
                 </div>
               </>
             )}
+          </div>
 
             {/* Dropdown de Mensagens */}
             <div className="relative" ref={messagesDropdownRef}>
