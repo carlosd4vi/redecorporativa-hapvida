@@ -48,6 +48,7 @@ passlib==1.7.4
 protobuf==7.37.0
 psycopg==3.2.13
 psycopg-binary==3.2.13
+psycopg2-binary
 pyasn1==0.6.5
 pycparser==3.12
 pycryptodomex==3.24.2
