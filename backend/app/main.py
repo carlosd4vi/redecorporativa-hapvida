@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.database import Base, engine
-from app.routers import auth, chat, notifications, posts, users
+from app.routers import auth, chat, notifications, posts, users, reports
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
 
@@ -34,6 +34,7 @@ app.include_router(posts.router)
 app.include_router(chat.router)
 app.include_router(notifications.router)
 app.include_router(users.router)
+app.include_router(reports.router)
 
 
 @app.get("/health")

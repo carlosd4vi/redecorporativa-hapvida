@@ -161,3 +161,23 @@ class Notification(Base):
 
     actor = relationship("User", foreign_keys=[actor_id])
     recipient = relationship("User", foreign_keys=[recipient_id])
+
+class Report(Base):
+    __tablename__ = "reports"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    reporter_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    target_type = Column(String(20), nullable=False)
+    target_id = Column(UUID(as_uuid=True), nullable=False)
+    reason = Column(String(60), nullable=False)
+    details = Column(String(50), nullable=False, default="")
+    status = Column(String(20), nullable=False, default="open")
+    created_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )

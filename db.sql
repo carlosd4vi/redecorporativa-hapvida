@@ -142,6 +142,29 @@ CREATE TABLE notifications (
     is_read BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+-- ---------------------------------------------------------------------
+-- 9. Report
+-- ---------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS reports (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    reporter_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    target_type VARCHAR(20) NOT NULL
+        CHECK (target_type IN ('post', 'comment', 'user')),
+    target_id UUID NOT NULL,
+    reason VARCHAR(60) NOT NULL
+        CHECK (reason IN (
+            'spam',
+            'assedio_ofensa',
+            'conteudo_inadequado',
+            'desinformacao',
+            'outro'
+        )),
+    details VARCHAR(50) NOT NULL DEFAULT '',
+    status VARCHAR(20) NOT NULL DEFAULT 'open'
+        CHECK (status IN ('open', 'reviewing', 'resolved', 'dismissed')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 
 -- ---------------------------------------------------------------------
 -- Índices para consultas frequentes
@@ -155,3 +178,6 @@ CREATE INDEX idx_chat_messages_pair ON chat_messages (sender_id, receiver_id, cr
 CREATE INDEX idx_chat_messages_unread ON chat_messages (receiver_id, is_read) WHERE is_read = FALSE;
 CREATE INDEX idx_notifications_recipient ON notifications (recipient_id, created_at DESC);
 CREATE INDEX idx_notifications_unread ON notifications (recipient_id, is_read) WHERE is_read = FALSE;
+CREATE INDEX IF NOT EXISTS idx_reports_status_created ON reports (status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_reports_target ON reports (target_type, target_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_reports_unique_open ON reports (reporter_id, target_type, target_id) WHERE status = 'open'

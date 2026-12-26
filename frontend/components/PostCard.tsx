@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { API_URL } from "@/lib/api";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { ReportModal } from "@/components/ReportModal";
 
 export type ReactionType = "like" | "clap" | "love" | "haha" | "thinking";
 
@@ -264,6 +265,7 @@ const handleReactionClick = () => {
 
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [shareComment, setShareComment] = useState("");
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
 
   const handleCopyPostUrl = () => {
   const url = `${window.location.origin}/post/${post.id}`;
@@ -296,9 +298,9 @@ const handleReactionClick = () => {
 };
 
   const handleReportPost = () => {
-    setShowPostMenu(false);
-    alert("Publicação enviada para análise da moderação interna.");
-  };
+  setShowPostMenu(false);
+  setIsReportModalOpen(true);
+};
 
   const handleConfirmShare = async (e: React.FormEvent) => {
   e.preventDefault();
@@ -2237,6 +2239,12 @@ const handleUpdateComment = async (commentId: string) => {
     />
   </div>
 )}
+<ReportModal
+        isOpen={isReportModalOpen}
+        targetType="post"
+        targetId={post.id}
+        onClose={() => setIsReportModalOpen(false)}
+      />
     </>
   );
 }
