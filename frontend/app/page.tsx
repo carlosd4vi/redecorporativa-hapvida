@@ -24,12 +24,6 @@ export default function HomePage() {
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
 
   useEffect(() => {
-    fetchCurrentUser().then((user) => {
-      if (user) router.replace("/feed");
-    });
-  }, [router]);
-
-  useEffect(() => {
   document.title = "Início";
 }, []);
 
@@ -187,7 +181,7 @@ export default function HomePage() {
               >
                 <label className="flex flex-col gap-gutter-xs w-full">
                   <span className="font-label text-label-lg text-light-primary">
-                    Email ou Username
+                    Email ou Usuário
                   </span>
                   <input
                     type="text"
@@ -195,7 +189,7 @@ export default function HomePage() {
                     value={cpf}
                     onChange={(e) => setCpf(e.target.value)}
                     autoComplete="username"
-                    placeholder="Digite seu CPF ou matrícula"
+                    placeholder="Digite seu Email ou Usuário"
                     className="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary-container focus:outline-none transition-colors"
                   />
                 </label>
