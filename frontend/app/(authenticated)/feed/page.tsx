@@ -214,6 +214,8 @@ useEffect(() => {
              currentUserAvatar={
                currentUserAvatar || currentUser?.avatar_url || undefined
              }
+             currentUserVerified={currentUser?.verified}
+             currentUserVerifiedType={currentUser?.verified_type}
              currentUserRole={
                currentUser
                  ? `${currentUser.role_line} · ${currentUser.unit_line}`

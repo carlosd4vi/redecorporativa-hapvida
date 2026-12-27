@@ -145,6 +145,8 @@ def _serialize_post(post: Post, current_user: User) -> CorporatePostOut:
                 initials=build_initials(r.user.full_name),
                 avatarUrl=r.user.avatar_url,
                 reaction=r.reaction_type,
+                verified=bool(r.user.verified),
+                verifiedType=r.user.verified_type or ("blue" if r.user.verified else "none"),
             )
             for r in post.reactions
         ],
@@ -290,39 +292,6 @@ async def create_post(
 
     saved = _load_post_or_404(new_post.id, db)
     return _serialize_post(saved, current_user)
-
-@router.patch("/{post_id}", response_model=CorporatePostOut)
-def update_post(
-    post_id: UUID,
-    payload: PostUpdateIn,
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-):
-    post = db.query(Post).filter(Post.id == post_id).first()
-    if not post:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Postagem não encontrada.")
-    if post.author_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Você só pode editar suas próprias postagens.")
-
-    clean_content = payload.content.strip()
-    if not clean_content and not post.image_url and not post.is_share:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="A postagem não pode ficar sem texto e sem imagem.",
-        )
-
-    if len(clean_content) > 280:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="A publicação pode ter no máximo 280 caracteres.",
-        )
-
-    post.content = clean_content
-    db.commit()
-
-    updated = _load_post_or_404(post_id, db)
-    return _serialize_post(updated, current_user)
-
 
 @router.patch("/{post_id}", response_model=CorporatePostOut)
 def update_post(

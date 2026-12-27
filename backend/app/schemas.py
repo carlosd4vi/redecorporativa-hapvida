@@ -135,6 +135,7 @@ class UserAuthenticatedOut(BaseModel):
     unit_line: str
     avatar_url: Optional[str] = None
     verified: bool
+    verified_type: str = "none"
     presence_status: str
     initials: str
 
@@ -173,6 +174,8 @@ class PostReactionOut(BaseModel):
     initials: str
     avatarUrl: Optional[str] = None
     reaction: str
+    verified: bool = False
+    verifiedType: str = "none"
 
 
 class PostCommentOut(BaseModel):

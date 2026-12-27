@@ -10,6 +10,7 @@ export interface AuthenticatedUser {
   unit_line: string;
   avatar_url?: string | null;
   verified: boolean;
+  verified_type?: string;
   presence_status: "Disponível" | "Ocupado" | "Ausente" | "Férias";
   initials: string;
 }

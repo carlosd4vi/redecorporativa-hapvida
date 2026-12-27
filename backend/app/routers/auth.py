@@ -50,6 +50,7 @@ def _serialize_user(user: User) -> UserAuthenticatedOut:
         unit_line=user.unit_line,
         avatar_url=user.avatar_url,
         verified=user.verified,
+        verified_type=user.verified_type or ("blue" if user.verified else "none"),
         presence_status=user.presence_status,
         initials=build_initials(user.full_name),
     )

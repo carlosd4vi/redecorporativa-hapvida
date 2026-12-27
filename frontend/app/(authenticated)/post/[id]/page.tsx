@@ -84,6 +84,8 @@ export default function PostViewPage() {
           currentUserInitial={currentUser?.initials}
           currentUserName={currentUser?.full_name}
           currentUserUsername={currentUser?.username}
+          currentUserVerified={currentUser?.verified}
+          currentUserVerifiedType={currentUser?.verified_type}
           currentUserRole={
             currentUser
               ? `${currentUser.role_line} · ${currentUser.unit_line}`

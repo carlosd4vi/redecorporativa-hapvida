@@ -65,6 +65,8 @@ export interface PostReactionUser {
   initials: string;
   avatarUrl?: string;
   reaction: ReactionType;
+  verified?: boolean;
+  verifiedType?: string;
 }
 
 export interface CorporatePost {
@@ -97,6 +99,8 @@ interface PostCardProps {
   currentUserUsername?: string; // <- adicione esta linha
   currentUserRole?: string;
   currentUserAvatar?: string;
+  currentUserVerified?: boolean;
+  currentUserVerifiedType?: string;
   isFullView?: boolean;
   onDelete?: (postId: string) => void;
   onEdit?: (postId: string, newContent: string) => void;
@@ -169,6 +173,8 @@ export function PostCard({
   currentUserUsername, // <- adicione esta linha
   currentUserRole = "TI · Sede Fortaleza",
   currentUserAvatar,
+  currentUserVerified = false,
+  currentUserVerifiedType = "none",
   isFullView = false,
   onDelete,
   onEdit,
@@ -428,6 +434,8 @@ const handleReactionClick = () => {
             initials: currentUserInitial,
             avatarUrl: currentUserAvatar,
             reaction,
+            verified: currentUserVerified,
+            verifiedType: currentUserVerifiedType,
           },
           ...withoutMe,
         ]
@@ -532,6 +540,8 @@ const handleReactionClick = () => {
                   role: currentUserRole,
                   initials: currentUserInitial,
                   reaction,
+                  verified: currentUserVerified,
+                  verifiedType: currentUserVerifiedType,
                 },
                 ...withoutMe,
               ],
@@ -1891,9 +1901,32 @@ const handleUpdateComment = async (commentId: string) => {
                             </div>
                             </div>
                             <div className="min-w-0">
-                              <p className="font-label text-label-lg text-light-on-surface dark:text-[#E0E2EB] hover:underline truncate">
-                                {item.name}
-                              </p>
+                              <div className="flex items-center gap-1 min-w-0">
+                                <p className="font-label text-label-lg text-light-on-surface dark:text-[#E0E2EB] hover:underline truncate">
+                                  {item.name}
+                                </p>
+                                {item.verified && (
+                                  <span
+                                    className={`material-symbols-outlined !text-[14px] leading-none shrink-0 ${item.verifiedType === "gold"
+                                        ? "text-[#D4AF37]"
+                                        : "text-[#1A73E8]"
+                                      }`}
+                                    style={{ fontVariationSettings: "'FILL' 1", fontSize: "14px" }}
+                                    title={
+                                      item.verifiedType === "gold"
+                                        ? "Conta oficial verificada"
+                                        : "Perfil verificado"
+                                    }
+                                    aria-label={
+                                      item.verifiedType === "gold"
+                                        ? "Conta oficial verificada"
+                                        : "Perfil verificado"
+                                    }
+                                  >
+                                    verified
+                                  </span>
+                                )}
+                              </div>
                               <p className="font-body text-label-md text-light-on-surface-variant dark:text-[#C4C5D5] truncate">
                                 {item.role}
                               </p>
@@ -2053,9 +2086,32 @@ const handleUpdateComment = async (commentId: string) => {
                       </div>
                       </div>
                       <div className="min-w-0">
-                        <p className="font-label text-label-lg text-light-on-surface dark:text-[#E0E2EB] hover:underline truncate">
-                          {item.name}
-                        </p>
+                        <div className="flex items-center gap-1 min-w-0">
+                          <p className="font-label text-label-lg text-light-on-surface dark:text-[#E0E2EB] hover:underline truncate">
+                            {item.name}
+                          </p>
+                          {item.verified && (
+                            <span
+                              className={`material-symbols-outlined !text-[14px] leading-none shrink-0 ${item.verifiedType === "gold"
+                                  ? "text-[#D4AF37]"
+                                  : "text-[#1A73E8]"
+                                }`}
+                              style={{ fontVariationSettings: "'FILL' 1", fontSize: "14px" }}
+                              title={
+                                item.verifiedType === "gold"
+                                  ? "Conta oficial verificada"
+                                  : "Perfil verificado"
+                              }
+                              aria-label={
+                                item.verifiedType === "gold"
+                                  ? "Conta oficial verificada"
+                                  : "Perfil verificado"
+                              }
+                            >
+                              verified
+                            </span>
+                          )}
+                        </div>
                         <p className="font-body text-label-md text-light-on-surface-variant dark:text-[#C4C5D5] truncate">
                           {item.role}
                         </p>
