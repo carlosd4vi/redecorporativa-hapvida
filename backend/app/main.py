@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
@@ -9,7 +10,9 @@ from fastapi.staticfiles import StaticFiles
 # Cria tabelas caso ainda não existam
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Hapvida Conecta API", version="1.0.0")
+is_production = os.getenv("ENVIRONMENT", "development").lower() == "production"
+
+app = FastAPI(title="Hapvida Conecta API", version="1.0.0", docs_url=None if is_production else "/docs", redoc_url=None if is_production else "/redoc", openapi_url=None if is_production else "/openapi.json")
 
 
 Path("uploads").mkdir(parents=True, exist_ok=True)

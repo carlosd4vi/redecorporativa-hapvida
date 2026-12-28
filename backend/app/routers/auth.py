@@ -108,7 +108,7 @@ def get_state_from_ip(ip: str | None) -> str:
         pass
     return "Não informado"
 
-
+"""
 @router.post(
     "/register",
     response_model=UserAuthenticatedOut,
@@ -162,6 +162,7 @@ def register(
     token = create_access_token(str(new_user.id))
     _set_auth_cookie(response, token)
     return _serialize_user(new_user)
+"""
 
 
 @router.post(
