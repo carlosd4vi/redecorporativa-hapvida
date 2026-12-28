@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Alatsi, Instrument_Sans, Spline_Sans_Mono } from "next/font/google";
+import { RenderWakeupGate } from "@/components/RenderWakeupGate";
 import "./globals.css";
 
 const alatsi = Alatsi({
@@ -48,7 +49,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-light-background text-light-on-surface dark:bg-[#10131A] dark:text-[#E0E2EB] font-body antialiased transition-colors">
-        {children}
+        <RenderWakeupGate>{children}</RenderWakeupGate>
       </body>
     </html>
   );
