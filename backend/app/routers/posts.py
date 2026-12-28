@@ -81,6 +81,7 @@ def _serialize_post(post: Post, current_user: User) -> CorporatePostOut:
                 timestamp=_format_relative_time(orig.created_at),
                 isDeleted=False,
             )
+
     replies_by_parent: dict[UUID, list[PostComment]] = {}
     top_comments: list[PostComment] = []
     for c in sorted(post.comments, key=lambda x: x.created_at):
@@ -209,7 +210,7 @@ async def create_post(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="A publicação pode ter no máximo 280 caracteres.",
         )
-        
+
     parsed_shared_uuid: Optional[UUID] = None
     is_share = False
 
@@ -276,22 +277,25 @@ async def create_post(
     )
     db.add(new_post)
     db.flush()
+
     if is_share and parsed_shared_uuid:
-       orig_post = db.query(Post).filter(Post.id == parsed_shared_uuid).first()
-       if orig_post:
-          create_notification(
-            db=db,
-            recipient_id=orig_post.author_id,
-            actor_id=current_user.id,
-            post_id=new_post.id,
-            notif_type="share",
-            message=f"{current_user.full_name} compartilhou sua publicação.",
-            target_tab="comments",
-        )
+        orig_post = db.query(Post).filter(Post.id == parsed_shared_uuid).first()
+        if orig_post:
+            create_notification(
+                db=db,
+                recipient_id=orig_post.author_id,
+                actor_id=current_user.id,
+                post_id=new_post.id,
+                notif_type="share",
+                message=f"{current_user.full_name} compartilhou sua publicação.",
+                target_tab="comments",
+            )
+
     db.commit()
 
     saved = _load_post_or_404(new_post.id, db)
     return _serialize_post(saved, current_user)
+
 
 @router.patch("/{post_id}", response_model=CorporatePostOut)
 def update_post(
@@ -323,6 +327,33 @@ def update_post(
 
     updated = _load_post_or_404(post_id, db)
     return _serialize_post(updated, current_user)
+
+
+@router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_post(
+    post_id: UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    post = db.query(Post).filter(Post.id == post_id).first()
+    if not post:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Postagem não encontrada.",
+        )
+    if post.author_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Você só pode excluir suas próprias postagens.",
+        )
+
+    if post.image_url:
+        delete_image_from_storage(post.image_url)
+
+    db.delete(post)
+    db.commit()
+    return None
+
 
 REACTION_LABELS = {
     "like": "curtiu",
@@ -481,6 +512,7 @@ def add_comment(
     updated = _load_post_or_404(post_id, db)
     return _serialize_post(updated, current_user)
 
+
 @router.get("/public/hapvida", response_model=list[PublicOfficialPostOut])
 def list_public_hapvida_posts(db: Session = Depends(get_db)):
     posts = (
@@ -516,6 +548,7 @@ def list_public_hapvida_posts(db: Session = Depends(get_db)):
         for p in posts
     ]
 
+
 @router.get("/{post_id}", response_model=CorporatePostOut)
 def get_post(
     post_id: UUID,
@@ -524,6 +557,7 @@ def get_post(
 ):
     post = _load_post_or_404(post_id, db)
     return _serialize_post(post, current_user)
+
 
 @router.patch("/{post_id}/comments/{comment_id}", response_model=CorporatePostOut)
 def update_comment(

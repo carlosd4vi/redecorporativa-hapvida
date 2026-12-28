@@ -375,15 +375,30 @@ const handleReactionClick = () => {
 
   // Trava o scroll apenas para os sub-modais locais sem conflitar com o ModalScrollLock do layout
   useEffect(() => {
-    const isLocalModalOpen = Boolean(viewingReactionsComment || isShareModalOpen || confirmDelete || previewImage);
+    const isLocalModalOpen = Boolean(
+      viewingReactionsComment || isShareModalOpen || confirmDelete || previewImage
+    );
 
     if (isLocalModalOpen) {
       document.body.style.overflow = "hidden";
     } else if (!activeModalTab && !searchParams.get("postId")) {
       document.body.style.overflow = "";
     }
-  }, [viewingReactionsComment, isShareModalOpen, confirmDelete, activeModalTab, searchParams, previewImage]);
 
+    return () => {
+      if (!activeModalTab && !searchParams.get("postId")) {
+        document.body.style.overflow = "";
+      }
+    };
+  }, [
+    viewingReactionsComment,
+    isShareModalOpen,
+    confirmDelete,
+    activeModalTab,
+    searchParams,
+    previewImage,
+  ]);
+  
   useEffect(() => {
   if (!previewImage) return;
   const handleKeyDown = (e: KeyboardEvent) => {
