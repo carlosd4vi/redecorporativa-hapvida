@@ -4,7 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User, UserProfile
-from app.schemas import UserProfileFullOut, UserProfileUpdate
+from app.schemas import NewCollaboratorOut, UserProfileFullOut, UserProfileUpdate
 from app.security import build_initials, get_current_user
 from app.storage import upload_image_to_storage, delete_image_from_storage
 
@@ -80,6 +80,49 @@ def _build_full_profile(
         experiencias_anteriores=(p.experiencias_anteriores or "") if p else "",
         interesses_carreira=(p.interesses_carreira or "") if p else "",
     )
+
+MONTHS_PT = {
+    1: "JAN", 2: "FEV", 3: "MAR", 4: "ABR",
+    5: "MAI", 6: "JUN", 7: "JUL", 8: "AGO",
+    9: "SET", 10: "OUT", 11: "NOV", 12: "DEZ",
+}
+
+
+def _format_joined_date(dt: datetime | None) -> str:
+    if not dt:
+        return "RECENTE"
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    month = MONTHS_PT.get(dt.month, "")
+    return f"{dt.day:02d} {month} {dt.year}"
+
+@router.get("/new-collaborators", response_model=list[NewCollaboratorOut])
+def list_new_collaborators(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    users = (
+        db.query(User)
+        .order_by(User.created_at.desc())
+        .limit(10)
+        .all()
+    )
+
+    return [
+        NewCollaboratorOut(
+            id=str(u.id),
+            username=u.username,
+            full_name=u.full_name,
+            role_line=u.role_line,
+            unit_line=u.unit_line,
+            avatar_url=u.avatar_url,
+            verified=bool(u.verified),
+            verified_type=u.verified_type or ("blue" if u.verified else "none"),
+            initials=build_initials(u.full_name),
+            joined_at=_format_joined_date(u.created_at),
+        )
+        for u in users
+    ]
 
 
 @router.get("/{username}", response_model=UserProfileFullOut)

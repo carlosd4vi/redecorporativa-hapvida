@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChatContact } from "@/components/DirectChatWidget";
+import { HeaderNavMenu } from "@/components/HeaderNavMenu";
 import type { ChatWsEvent, ConversationSummary } from "@/lib/chat-types";
 
 type UserStatus = "Disponível" | "Ocupado" | "Ausente" | "Férias";
@@ -367,9 +368,9 @@ export function AuthenticatedHeader() {
   return (
     <header className="bg-hapvida-blue text-light-on-primary sticky top-0 z-30 shadow-sm">
       <div className="border-b border-light-on-primary/15" />
-
       <div className="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
         {/* Logo */}
+        <HeaderNavMenu />
         <Link
           href="/feed"
           className="inline-flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-on-primary"

@@ -3,6 +3,18 @@ from typing import Optional
 from uuid import UUID
 from pydantic import BaseModel, EmailStr, Field
 
+class NewCollaboratorOut(BaseModel):
+    id: str
+    username: str
+    full_name: str
+    role_line: str
+    unit_line: str
+    avatar_url: Optional[str] = None
+    verified: bool = False
+    verified_type: str = "none"
+    initials: str
+    joined_at: str
+
 class GuestLoginIn(BaseModel):
     full_name: str
 
