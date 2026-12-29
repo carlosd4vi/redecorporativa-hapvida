@@ -3,6 +3,21 @@ from typing import Optional
 from uuid import UUID
 from pydantic import BaseModel, EmailStr, Field
 
+class AvisoOut(BaseModel):
+    id: str
+    author: str
+    authorUsername: str
+    verified: bool
+    verifiedType: str
+    roleLine: str
+    unitLine: str
+    initials: str
+    avatarUrl: Optional[str] = None
+    content: str
+    imageUrl: Optional[str] = None
+    timestamp: str
+    isOwnAviso: bool = False
+
 class NewCollaboratorOut(BaseModel):
     id: str
     username: str

@@ -548,7 +548,6 @@ def list_public_hapvida_posts(db: Session = Depends(get_db)):
         for p in posts
     ]
 
-
 @router.get("/{post_id}", response_model=CorporatePostOut)
 def get_post(
     post_id: UUID,

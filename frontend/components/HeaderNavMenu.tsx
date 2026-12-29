@@ -6,12 +6,12 @@ import { usePathname } from "next/navigation";
 
 const NAV_ITEMS = [
   { href: "/feed", label: "Home", icon: "home", showChevron: false, disabled: false },
-  { href: "/avisos", label: "Avisos", icon: "campaign", showChevron: false, disabled: true },
+  { href: "/avisos", label: "Avisos", icon: "campaign", showChevron: false, disabled: false },
   {
     href: "/novos-colaboradores",
     label: "Novos Colaboradores",
     icon: "group_add",
-    showChevron: true,
+    showChevron: false,
     disabled: false,
   },
 ];
