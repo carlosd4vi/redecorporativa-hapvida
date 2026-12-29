@@ -108,21 +108,36 @@ def list_new_collaborators(
         .all()
     )
 
-    return [
-        NewCollaboratorOut(
-            id=str(u.id),
-            username=u.username,
-            full_name=u.full_name,
-            role_line=u.role_line,
-            unit_line=u.unit_line,
-            avatar_url=u.avatar_url,
-            verified=bool(u.verified),
-            verified_type=u.verified_type or ("blue" if u.verified else "none"),
-            initials=build_initials(u.full_name),
-            joined_at=_format_joined_date(u.created_at),
+    result = []
+    for u in users:
+        raw_date = u.profile.data_entrada if (u.profile and u.profile.data_entrada) else None
+        joined_at = (
+            str(raw_date).split("-")[::-1]
+            if raw_date
+            else None
         )
-        for u in users
-    ]
+        formatted_date = (
+            "/".join(joined_at)
+            if joined_at
+            else _format_joined_date(u.created_at)
+        )
+
+        result.append(
+            NewCollaboratorOut(
+                id=str(u.id),
+                username=u.username,
+                full_name=u.full_name,
+                role_line=u.role_line,
+                unit_line=u.unit_line,
+                avatar_url=u.avatar_url,
+                verified=bool(u.verified),
+                verified_type=u.verified_type or ("blue" if u.verified else "none"),
+                initials=build_initials(u.full_name),
+                joined_at=formatted_date,
+            )
+        )
+
+    return result
 
 
 @router.get("/{username}", response_model=UserProfileFullOut)
