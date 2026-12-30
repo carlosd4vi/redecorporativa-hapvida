@@ -165,6 +165,42 @@ CREATE TABLE IF NOT EXISTS reports (
         CHECK (status IN ('open', 'reviewing', 'resolved', 'dismissed')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+-- ---------------------------------------------------------------------
+-- 10. Avisos
+-- ---------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS avisos (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    author_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    content TEXT NOT NULL DEFAULT '',
+    image_url TEXT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS aviso_likes (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    aviso_id UUID NOT NULL REFERENCES avisos(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_aviso_like_user UNIQUE (aviso_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS aviso_comments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    aviso_id UUID NOT NULL REFERENCES avisos(id) ON DELETE CASCADE,
+    author_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    text TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS aviso_views (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    aviso_id UUID NOT NULL REFERENCES avisos(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    viewed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_aviso_view_user UNIQUE (aviso_id, user_id)
+);
 
 -- ---------------------------------------------------------------------
 -- Índices para consultas frequentes
@@ -181,3 +217,8 @@ CREATE INDEX idx_notifications_unread ON notifications (recipient_id, is_read) W
 CREATE INDEX IF NOT EXISTS idx_reports_status_created ON reports (status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_reports_target ON reports (target_type, target_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_reports_unique_open ON reports (reporter_id, target_type, target_id) WHERE status = 'open'
+CREATE INDEX IF NOT EXISTS idx_avisos_created_at ON avisos(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_avisos_author_id ON avisos(author_id);
+CREATE INDEX IF NOT EXISTS idx_aviso_likes_aviso_id ON aviso_likes(aviso_id);
+CREATE INDEX IF NOT EXISTS idx_aviso_comments_aviso_id ON aviso_comments(aviso_id);
+CREATE INDEX IF NOT EXISTS idx_aviso_views_aviso_id ON aviso_views(aviso_id);
