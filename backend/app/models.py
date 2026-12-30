@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy import Boolean, Column, Date, DateTime, ForeignKey, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
+from sqlalchemy import UniqueConstraint
 from app.database import Base
 
 
@@ -181,6 +182,7 @@ class Report(Base):
         nullable=False,
         server_default=func.now(),
     )
+
 class Aviso(Base):
     __tablename__ = "avisos"
 
@@ -192,3 +194,45 @@ class Aviso(Base):
     updated_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
 
     author = relationship("User")
+    likes = relationship("AvisoLike", back_populates="aviso", cascade="all, delete-orphan")
+    comments = relationship("AvisoComment", back_populates="aviso", cascade="all, delete-orphan")
+    views = relationship("AvisoView", back_populates="aviso", cascade="all, delete-orphan")
+
+
+class AvisoLike(Base):
+    __tablename__ = "aviso_likes"
+    __table_args__ = (UniqueConstraint("aviso_id", "user_id", name="uq_aviso_like_user"),)
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    aviso_id = Column(UUID(as_uuid=True), ForeignKey("avisos.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    aviso = relationship("Aviso", back_populates="likes")
+    user = relationship("User")
+
+
+class AvisoComment(Base):
+    __tablename__ = "aviso_comments"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    aviso_id = Column(UUID(as_uuid=True), ForeignKey("avisos.id", ondelete="CASCADE"), nullable=False)
+    author_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    text = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    aviso = relationship("Aviso", back_populates="comments")
+    author = relationship("User")
+
+
+class AvisoView(Base):
+    __tablename__ = "aviso_views"
+    __table_args__ = (UniqueConstraint("aviso_id", "user_id", name="uq_aviso_view_user"),)
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    aviso_id = Column(UUID(as_uuid=True), ForeignKey("avisos.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    viewed_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    aviso = relationship("Aviso", back_populates="views")
+    user = relationship("User")

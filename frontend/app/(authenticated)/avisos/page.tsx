@@ -109,6 +109,12 @@ export default function AvisosPage() {
     }
   };
 
+  const handleAvisoUpdated = (updated: AvisoItem) => {
+    setAvisos((prev) =>
+      prev.map((item) => (item.id === updated.id ? updated : item))
+    );
+  };
+
   const handleDeleteAviso = async (avisoId: string) => {
     try {
       const res = await fetch(`${API_URL}/avisos/${avisoId}`, {
@@ -284,6 +290,7 @@ export default function AvisosPage() {
               aviso={aviso}
               canDelete={canPublish}
               onDelete={handleDeleteAviso}
+              onUpdated={handleAvisoUpdated}
             />
           ))}
         </section>

@@ -3,6 +3,46 @@ from typing import Optional
 from uuid import UUID
 from pydantic import BaseModel, EmailStr, Field
 
+class AvisoViewUserOut(BaseModel):
+    id: str
+    name: str
+    username: str
+    role: str
+    initials: str
+    avatarUrl: Optional[str] = None
+    verified: bool = False
+    verifiedType: str = "none"
+    viewedAt: str
+
+class AvisoCommentCreateIn(BaseModel):
+    text: str
+
+
+class AvisoCommentOut(BaseModel):
+    id: str
+    author: str
+    authorUsername: str
+    verified: bool = False
+    verifiedType: str = "none"
+    roleLine: str
+    initials: str
+    avatarUrl: Optional[str] = None
+    text: str
+    time: str
+    canDelete: bool = False
+
+
+class AvisoLikeOut(BaseModel):
+    id: str
+    name: str
+    username: str
+    role: str
+    initials: str
+    avatarUrl: Optional[str] = None
+    verified: bool = False
+    verifiedType: str = "none"
+
+
 class AvisoOut(BaseModel):
     id: str
     author: str
@@ -17,6 +57,13 @@ class AvisoOut(BaseModel):
     imageUrl: Optional[str] = None
     timestamp: str
     isOwnAviso: bool = False
+    likesCount: int = 0
+    isLiked: bool = False
+    commentsCount: int = 0
+    viewsCount: int = 0
+    likesList: list[AvisoLikeOut] = []
+    viewsList: list[AvisoViewUserOut] = []
+    comments: list[AvisoCommentOut] = []
 
 class NewCollaboratorOut(BaseModel):
     id: str
