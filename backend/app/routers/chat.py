@@ -200,6 +200,18 @@ async def update_my_presence(
             detail="Status inválido.",
         )
 
+    # Evita gastar tentativa se o usuário clicar no mesmo status que já está ativo
+    if current_user.presence_status == payload.presence_status:
+        return {"presence_status": current_user.presence_status}
+
+    enforce_rate_limit(
+        user_id=str(current_user.id),
+        scope="presence",
+        max_requests=3,     # máx. 3 alterações...
+        window_seconds=60,  # ...a cada 1 minuto (acima disso: 5 min de espera)
+        label="alterações de status",
+    )
+
     current_user.presence_status = payload.presence_status
     db.commit()
     db.refresh(current_user)
