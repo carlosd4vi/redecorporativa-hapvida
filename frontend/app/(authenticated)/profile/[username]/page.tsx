@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { API_URL, AuthenticatedUser, fetchCurrentUser } from "@/lib/api";
 import { useParams, usePathname } from "next/navigation";
 import { PostCard, CorporatePost, SharedPostSnapshot } from "@/components/PostCard";
+import { AvatarPreviewModal } from "@/components/AvatarPreviewModal";
 import { ChatContact } from "@/components/DirectChatWidget";
 import ProfileLoadingSkeleton from "./loading";
 
@@ -170,6 +171,7 @@ export default function UserProfilePage() {
 
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [profile, setProfile] = useState<UserProfileData | null>(null);
+  const [isAvatarPreviewOpen, setIsAvatarPreviewOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ProfileTab>("perfil");
   const [isFollowing, setIsFollowing] = useState(false);
   const [followersCount, setFollowersCount] = useState(0);
@@ -188,13 +190,13 @@ export default function UserProfilePage() {
   const [selectedAvatarFile, setSelectedAvatarFile] = useState<File | null>(null);
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
 
-useEffect(() => {
-  if (profile?.username) {
-    document.title = profile.username;
-  } else {
-    document.title = "Perfil";
-  }
-}, [profile?.username]);
+  useEffect(() => {
+    if (profile?.username) {
+      document.title = profile.username;
+    } else {
+      document.title = "Perfil";
+    }
+  }, [profile?.username]);
 
   const [formData, setFormData] = useState<EditableProfileFields>({
     avatarUrl: "",
@@ -318,51 +320,51 @@ useEffect(() => {
   }, [rawUsername]);
 
   useEffect(() => {
-  let active = true;
-  fetchCurrentUser().then((user) => {
-    if (active && user) {
-      setCurrentUser(user);
-    }
-  });
-  return () => {
-    active = false;
-  };
-}, []);
+    let active = true;
+    fetchCurrentUser().then((user) => {
+      if (active && user) {
+        setCurrentUser(user);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Trava o scroll da página enquanto o modal de edição estiver aberto
   useEffect(() => {
-  if (isEditModalOpen || followModalTab) {
-    document.body.style.overflow = "hidden";
-  } else {
-    document.body.style.overflow = "";
-  }
-  return () => {
-    document.body.style.overflow = "";
-  };
-}, [isEditModalOpen, followModalTab]);
+    if (isEditModalOpen || followModalTab) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isEditModalOpen, followModalTab]);
 
   useEffect(() => {
-  const savedTab = sessionStorage.getItem(`profileTab:${pathname}`) as ProfileTab | null;
-  if (savedTab === "postagens" || savedTab === "perfil" || savedTab === "sobre") {
-    setActiveTab(savedTab);
-  }
-}, [pathname]);
+    const savedTab = sessionStorage.getItem(`profileTab:${pathname}`) as ProfileTab | null;
+    if (savedTab === "postagens" || savedTab === "perfil" || savedTab === "sobre") {
+      setActiveTab(savedTab);
+    }
+  }, [pathname]);
 
-useEffect(() => {
-  if (isLoadingProfile || isLoadingUserPosts || userPosts.length === 0) return;
+  useEffect(() => {
+    if (isLoadingProfile || isLoadingUserPosts || userPosts.length === 0) return;
 
-  const key = `scroll:${pathname}`;
-  const savedY = sessionStorage.getItem(key);
-  if (!savedY) return;
+    const key = `scroll:${pathname}`;
+    const savedY = sessionStorage.getItem(key);
+    if (!savedY) return;
 
-  const targetY = Number(savedY);
-  const timer = setTimeout(() => {
-    window.scrollTo({ top: targetY, behavior: "instant" });
-    sessionStorage.removeItem(key);
-  }, 80);
+    const targetY = Number(savedY);
+    const timer = setTimeout(() => {
+      window.scrollTo({ top: targetY, behavior: "instant" });
+      sessionStorage.removeItem(key);
+    }, 80);
 
-  return () => clearTimeout(timer);
-}, [isLoadingProfile, isLoadingUserPosts, userPosts.length, activeTab, pathname]);
+    return () => clearTimeout(timer);
+  }, [isLoadingProfile, isLoadingUserPosts, userPosts.length, activeTab, pathname]);
 
   if (isLoadingProfile) {
     return <ProfileLoadingSkeleton />;
@@ -553,94 +555,94 @@ useEffect(() => {
   };
 
   const handleToggleFollow = async () => {
-  if (!profile || isTogglingFollow) return;
-  setIsTogglingFollow(true);
+    if (!profile || isTogglingFollow) return;
+    setIsTogglingFollow(true);
 
-  const prevFollowing = isFollowing;
-  const prevCount = followersCount;
-  const nextFollowing = !prevFollowing;
+    const prevFollowing = isFollowing;
+    const prevCount = followersCount;
+    const nextFollowing = !prevFollowing;
 
-  // Atualização otimista fora do updater (evita o +2 do Strict Mode)
-  setIsFollowing(nextFollowing);
-  setFollowersCount(nextFollowing ? prevCount + 1 : Math.max(0, prevCount - 1));
+    // Atualização otimista fora do updater (evita o +2 do Strict Mode)
+    setIsFollowing(nextFollowing);
+    setFollowersCount(nextFollowing ? prevCount + 1 : Math.max(0, prevCount - 1));
 
-  try {
-    const res = await fetch(
-      `${API_URL}/users/${encodeURIComponent(profile.username)}/follow`,
-      {
-        method: "POST",
-        credentials: "include",
+    try {
+      const res = await fetch(
+        `${API_URL}/users/${encodeURIComponent(profile.username)}/follow`,
+        {
+          method: "POST",
+          credentials: "include",
+        }
+      );
+
+      if (!res.ok) {
+        setIsFollowing(prevFollowing);
+        setFollowersCount(prevCount);
+        return;
       }
-    );
 
-    if (!res.ok) {
+      const data = await res.json();
+      setIsFollowing(Boolean(data.is_following));
+      setFollowersCount(data.followers_count);
+    } catch {
       setIsFollowing(prevFollowing);
       setFollowersCount(prevCount);
-      return;
+    } finally {
+      setIsTogglingFollow(false);
     }
+  };
+  const openFollowModal = async (tab: "followers" | "following") => {
+    if (!profile) return;
+    setFollowModalTab(tab);
+    setIsLoadingFollowList(true);
+    setFollowList([]);
 
-    const data = await res.json();
-    setIsFollowing(Boolean(data.is_following));
-    setFollowersCount(data.followers_count);
-  } catch {
-    setIsFollowing(prevFollowing);
-    setFollowersCount(prevCount);
-  } finally {
-    setIsTogglingFollow(false);
-  }
-};
-const openFollowModal = async (tab: "followers" | "following") => {
-  if (!profile) return;
-  setFollowModalTab(tab);
-  setIsLoadingFollowList(true);
-  setFollowList([]);
-
-  try {
-    const res = await fetch(
-      `${API_URL}/users/${encodeURIComponent(profile.username)}/${tab}`,
-      {
-        credentials: "include",
-        cache: "no-store",
+    try {
+      const res = await fetch(
+        `${API_URL}/users/${encodeURIComponent(profile.username)}/${tab}`,
+        {
+          credentials: "include",
+          cache: "no-store",
+        }
+      );
+      if (res.ok) {
+        const data: FollowListUser[] = await res.json();
+        setFollowList(data);
       }
-    );
-    if (res.ok) {
-      const data: FollowListUser[] = await res.json();
-      setFollowList(data);
+    } finally {
+      setIsLoadingFollowList(false);
     }
-  } finally {
-    setIsLoadingFollowList(false);
-  }
-};
+  };
 
 
 
   const handleOpenDirectChat = () => {
-  const contactPayload: ChatContact = {
-    id: profile.username,
-    name: profile.name,
-    username: profile.username,
-    role: profile.roleLine,
-    initials: profile.initials,
-    avatarUrl: profile.avatarUrl,
-    online: true,
-  };
+    const contactPayload: ChatContact = {
+      id: profile.username,
+      name: profile.name,
+      username: profile.username,
+      role: profile.roleLine,
+      initials: profile.initials,
+      avatarUrl: profile.avatarUrl,
+      online: true,
+    };
 
-  window.dispatchEvent(
-    new CustomEvent<ChatContact>("open-direct-chat", {
-      detail: contactPayload,
-    })
-  );
-};
+    window.dispatchEvent(
+      new CustomEvent<ChatContact>("open-direct-chat", {
+        detail: contactPayload,
+      })
+    );
+  };
 
   const handleDeleteUserPost = (postId: string) => {
     setUserPosts((prev) => prev.filter((p) => p.id !== postId));
   };
 
   const handleShareUserPost = (createdShare: CorporatePost) => {
-  if (currentUser && currentUser.username === profile?.username) {
-    setUserPosts((prev) => [createdShare, ...prev]);
-  }
-};
+    if (currentUser && currentUser.username === profile?.username) {
+      setUserPosts((prev) => [createdShare, ...prev]);
+    }
+  };
 
   const curriculumSections: { label: string; value: string; emptyText: string }[] = [
     {
@@ -728,10 +730,11 @@ const openFollowModal = async (tab: "followers" | "following") => {
                   <img
                     src={profile.avatarUrl}
                     alt={profile.name}
-                    className="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-light-surface-container-lowest dark:border-[#1C2026] shadow-md"
+                    onClick={() => setIsAvatarPreviewOpen(true)}
+                    className="w-28 h-28 rounded-full object-cover border-4 border-light-surface-container-lowest dark:border-[#1C2026] cursor-zoom-in hover:opacity-95 transition-opacity"
                   />
                 ) : (
-                  <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-light-primary text-light-on-primary border-4 border-light-surface-container-lowest dark:border-[#1C2026] shadow-md flex items-center justify-center font-title text-2xl sm:text-4xl">
+                  <div className="w-28 h-28 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-2xl">
                     {profile.initials}
                   </div>
                 )}
@@ -739,49 +742,48 @@ const openFollowModal = async (tab: "followers" | "following") => {
 
               {/* Ação à direita */}
               {/* Ação à direita */}
-<div className="flex flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto sm:justify-end">
-  {isOwnProfile ? (
-    <button
-      type="button"
-      onClick={handleOpenEditModal}
-      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full border border-light-outline-variant dark:border-[#444653] font-label text-label-md sm:text-label-lg whitespace-nowrap text-light-on-surface dark:text-[#E0E2EB] hover:bg-light-surface-container dark:hover:bg-[#272A31] transition-colors"
-    >
-      <span className="material-symbols-outlined text-[16px] sm:text-[18px]">
-        edit
-      </span>
-      <span>Editar perfil</span>
-    </button>
-  ) : (
-    <>
-      <button
-        type="button"
-        disabled={isTogglingFollow}
-        onClick={handleToggleFollow}
-        className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-5 sm:py-2 rounded-full font-label text-label-md sm:text-label-lg whitespace-nowrap transition-colors disabled:opacity-70 ${
-          isFollowing
-            ? "border border-light-outline-variant dark:border-[#444653] text-light-on-surface dark:text-[#E0E2EB] hover:bg-light-surface-container dark:hover:bg-[#272A31]"
-            : "bg-light-primary text-light-on-primary hover:bg-light-on-primary-container"
-        }`}
-      >
-        <span className="material-symbols-outlined text-[16px] sm:text-[18px]">
-          {isFollowing ? "check" : "person_add"}
-        </span>
-        <span>{isFollowing ? "Seguindo" : "Seguir"}</span>
-      </button>
+              <div className="flex flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto sm:justify-end">
+                {isOwnProfile ? (
+                  <button
+                    type="button"
+                    onClick={handleOpenEditModal}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full border border-light-outline-variant dark:border-[#444653] font-label text-label-md sm:text-label-lg whitespace-nowrap text-light-on-surface dark:text-[#E0E2EB] hover:bg-light-surface-container dark:hover:bg-[#272A31] transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[16px] sm:text-[18px]">
+                      edit
+                    </span>
+                    <span>Editar perfil</span>
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled={isTogglingFollow}
+                      onClick={handleToggleFollow}
+                      className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-5 sm:py-2 rounded-full font-label text-label-md sm:text-label-lg whitespace-nowrap transition-colors disabled:opacity-70 ${isFollowing
+                          ? "border border-light-outline-variant dark:border-[#444653] text-light-on-surface dark:text-[#E0E2EB] hover:bg-light-surface-container dark:hover:bg-[#272A31]"
+                          : "bg-light-primary text-light-on-primary hover:bg-light-on-primary-container"
+                        }`}
+                    >
+                      <span className="material-symbols-outlined text-[16px] sm:text-[18px]">
+                        {isFollowing ? "check" : "person_add"}
+                      </span>
+                      <span>{isFollowing ? "Seguindo" : "Seguir"}</span>
+                    </button>
 
-      <button
-        type="button"
-        onClick={handleOpenDirectChat}
-        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-light-outline-variant dark:border-[#444653] bg-light-surface-container-lowest dark:bg-[#272A31] font-label text-label-md sm:text-label-lg whitespace-nowrap text-light-on-surface dark:text-[#E0E2EB] hover:bg-light-surface-container dark:hover:bg-[#31353C] transition-colors"
-      >
-        <span className="material-symbols-outlined text-[16px] sm:text-[18px]">
-          chat_bubble
-        </span>
-        <span>Enviar mensagem</span>
-      </button>
-    </>
-  )}
-</div>
+                    <button
+                      type="button"
+                      onClick={handleOpenDirectChat}
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-light-outline-variant dark:border-[#444653] bg-light-surface-container-lowest dark:bg-[#272A31] font-label text-label-md sm:text-label-lg whitespace-nowrap text-light-on-surface dark:text-[#E0E2EB] hover:bg-light-surface-container dark:hover:bg-[#31353C] transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-[16px] sm:text-[18px]">
+                        chat_bubble
+                      </span>
+                      <span>Enviar mensagem</span>
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
 
             {/* Nome, Cargo e Seguidores/Seguindo */}
@@ -791,27 +793,26 @@ const openFollowModal = async (tab: "followers" | "following") => {
                   {profile.name}
                 </h1>
                 {profile.verified && (
-  <span
-    className={`material-symbols-outlined !text-[20px] leading-none shrink-0 ${
-      profile.verifiedType === "gold"
-        ? "text-[#D4AF37]" // Selo dourado (conta oficial)
-        : "text-[#1A73E8]" // Selo azul padrão
-    }`}
-    style={{ fontVariationSettings: "'FILL' 1", fontSize: "20px" }}
-    title={
-      profile.verifiedType === "gold"
-        ? "Conta oficial verificada"
-        : "Perfil verificado"
-    }
-    aria-label={
-      profile.verifiedType === "gold"
-        ? "Conta oficial verificada"
-        : "Perfil verificado"
-    }
-  >
-    verified
-  </span>
-)}
+                  <span
+                    className={`material-symbols-outlined !text-[20px] leading-none shrink-0 ${profile.verifiedType === "gold"
+                        ? "text-[#D4AF37]" // Selo dourado (conta oficial)
+                        : "text-[#1A73E8]" // Selo azul padrão
+                      }`}
+                    style={{ fontVariationSettings: "'FILL' 1", fontSize: "20px" }}
+                    title={
+                      profile.verifiedType === "gold"
+                        ? "Conta oficial verificada"
+                        : "Perfil verificado"
+                    }
+                    aria-label={
+                      profile.verifiedType === "gold"
+                        ? "Conta oficial verificada"
+                        : "Perfil verificado"
+                    }
+                  >
+                    verified
+                  </span>
+                )}
               </div>
 
               <p className="font-label text-label-lg uppercase tracking-wide text-light-on-surface-variant dark:text-[#C4C5D5]">
@@ -819,28 +820,28 @@ const openFollowModal = async (tab: "followers" | "following") => {
               </p>
 
               <div className="flex items-center gap-4 mt-2 text-body-md text-light-on-surface-variant dark:text-[#C4C5D5]">
-  <button
-    type="button"
-    onClick={() => openFollowModal("followers")}
-    className="hover:underline focus-visible:outline-none"
-  >
-    <strong className="font-label text-light-on-surface dark:text-[#E0E2EB] tabular-nums">
-      {followersCount}
-    </strong>{" "}
-    seguidores
-  </button>
-  <span>·</span>
-  <button
-    type="button"
-    onClick={() => openFollowModal("following")}
-    className="hover:underline focus-visible:outline-none"
-  >
-    <strong className="font-label text-light-on-surface dark:text-[#E0E2EB] tabular-nums">
-      {profile.followingCount}
-    </strong>{" "}
-    seguindo
-  </button>
-</div>
+                <button
+                  type="button"
+                  onClick={() => openFollowModal("followers")}
+                  className="hover:underline focus-visible:outline-none"
+                >
+                  <strong className="font-label text-light-on-surface dark:text-[#E0E2EB] tabular-nums">
+                    {followersCount}
+                  </strong>{" "}
+                  seguidores
+                </button>
+                <span>·</span>
+                <button
+                  type="button"
+                  onClick={() => openFollowModal("following")}
+                  className="hover:underline focus-visible:outline-none"
+                >
+                  <strong className="font-label text-light-on-surface dark:text-[#E0E2EB] tabular-nums">
+                    {profile.followingCount}
+                  </strong>{" "}
+                  seguindo
+                </button>
+              </div>
             </div>
           </div>
 
@@ -868,11 +869,10 @@ const openFollowModal = async (tab: "followers" | "following") => {
                     setActiveTab(tab.id);
                     sessionStorage.setItem(`profileTab:${pathname}`, tab.id);
                   }}
-                  className={`py-3.5 font-label text-label-lg border-b-2 transition-colors ${
-                    isSelected
+                  className={`py-3.5 font-label text-label-lg border-b-2 transition-colors ${isSelected
                       ? "border-light-primary text-light-primary dark:border-[#B6C4FF] dark:text-[#B6C4FF]"
                       : "border-transparent text-light-on-surface-variant dark:text-[#C4C5D5] hover:text-light-on-surface dark:hover:text-[#E0E2EB]"
-                  }`}
+                    }`}
                 >
                   {tab.label}
                 </button>
@@ -969,11 +969,10 @@ const openFollowModal = async (tab: "followers" | "following") => {
                     {sec.label}
                   </h3>
                   <p
-                    className={`font-body text-body-md mt-1 whitespace-pre-line ${
-                      sec.value
+                    className={`font-body text-body-md mt-1 whitespace-pre-line ${sec.value
                         ? "text-light-on-surface dark:text-[#E0E2EB]"
                         : "text-light-on-surface-variant dark:text-[#C4C5D5]"
-                    }`}
+                      }`}
                   >
                     {sec.value || sec.emptyText}
                   </p>
@@ -985,47 +984,47 @@ const openFollowModal = async (tab: "followers" | "following") => {
 
         {/* ABA 2: POSTAGENS */}
         {activeTab === "postagens" && (
-        <div className="flex flex-col gap-gutter-md">
-          {isLoadingUserPosts ? (
-            <div className="bg-light-surface-container-lowest dark:bg-[#1C2026] rounded-lg border border-light-outline-variant dark:border-[#444653] p-gutter-lg space-y-4 animate-pulse">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-light-surface-container dark:bg-[#272A31]" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-4 w-44 rounded bg-light-surface-container dark:bg-[#272A31]" />
-                  <div className="h-3 w-32 rounded bg-light-surface-container-low dark:bg-[#272A31]/70" />
+          <div className="flex flex-col gap-gutter-md">
+            {isLoadingUserPosts ? (
+              <div className="bg-light-surface-container-lowest dark:bg-[#1C2026] rounded-lg border border-light-outline-variant dark:border-[#444653] p-gutter-lg space-y-4 animate-pulse">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-light-surface-container dark:bg-[#272A31]" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-44 rounded bg-light-surface-container dark:bg-[#272A31]" />
+                    <div className="h-3 w-32 rounded bg-light-surface-container-low dark:bg-[#272A31]/70" />
+                  </div>
                 </div>
+                <div className="h-3.5 w-full rounded bg-light-surface-container dark:bg-[#272A31]" />
               </div>
-              <div className="h-3.5 w-full rounded bg-light-surface-container dark:bg-[#272A31]" />
-            </div>
             ) : userPosts.length === 0 ? (
-            <div className="bg-light-surface-container-lowest dark:bg-[#1C2026] rounded-lg border border-light-outline-variant dark:border-[#444653] p-gutter-lg text-center">
-              <p className="font-body text-body-md text-light-on-surface-variant dark:text-[#C4C5D5]">
-                {profile?.name || "Este colaborador"} ainda não possui publicações.
-              </p>
-            </div>
-          ) : (
-            userPosts.map((post) => (
-              <PostCard
-             key={post.id}
-             post={{
-               ...post,
-               avatarUrl: profile.avatarUrl || post.avatarUrl,
-             }}
-             currentUserInitial={currentUser?.initials || "CD"}
-             currentUserName={currentUser?.full_name || "Colaborador"}
-             currentUserAvatar={currentUser?.avatar_url || undefined}
-             currentUserRole={
-               currentUser
-                 ? `${currentUser.role_line} · ${currentUser.unit_line}`
-                 : undefined
-             }
-             onDelete={handleDeleteUserPost}
-             onShare={handleShareUserPost}
-           />
-            ))
-          )}
-        </div>
-      )}
+              <div className="bg-light-surface-container-lowest dark:bg-[#1C2026] rounded-lg border border-light-outline-variant dark:border-[#444653] p-gutter-lg text-center">
+                <p className="font-body text-body-md text-light-on-surface-variant dark:text-[#C4C5D5]">
+                  {profile?.name || "Este colaborador"} ainda não possui publicações.
+                </p>
+              </div>
+            ) : (
+              userPosts.map((post) => (
+                <PostCard
+                  key={post.id}
+                  post={{
+                    ...post,
+                    avatarUrl: profile.avatarUrl || post.avatarUrl,
+                  }}
+                  currentUserInitial={currentUser?.initials || "CD"}
+                  currentUserName={currentUser?.full_name || "Colaborador"}
+                  currentUserAvatar={currentUser?.avatar_url || undefined}
+                  currentUserRole={
+                    currentUser
+                      ? `${currentUser.role_line} · ${currentUser.unit_line}`
+                      : undefined
+                  }
+                  onDelete={handleDeleteUserPost}
+                  onShare={handleShareUserPost}
+                />
+              ))
+            )}
+          </div>
+        )}
 
         {/* ABA 3: SOBRE */}
         {activeTab === "sobre" && (
@@ -1495,11 +1494,10 @@ const openFollowModal = async (tab: "followers" | "following") => {
                 <button
                   type="button"
                   onClick={() => openFollowModal("followers")}
-                  className={`pb-3 font-label text-label-lg border-b-2 transition-colors ${
-                    followModalTab === "followers"
+                  className={`pb-3 font-label text-label-lg border-b-2 transition-colors ${followModalTab === "followers"
                       ? "border-light-primary text-light-primary dark:border-[#B6C4FF] dark:text-[#B6C4FF]"
                       : "border-transparent text-light-on-surface-variant dark:text-[#C4C5D5]"
-                  }`}
+                    }`}
                 >
                   Seguidores ({followersCount})
                 </button>
@@ -1507,11 +1505,10 @@ const openFollowModal = async (tab: "followers" | "following") => {
                 <button
                   type="button"
                   onClick={() => openFollowModal("following")}
-                  className={`pb-3 font-label text-label-lg border-b-2 transition-colors ${
-                    followModalTab === "following"
+                  className={`pb-3 font-label text-label-lg border-b-2 transition-colors ${followModalTab === "following"
                       ? "border-light-primary text-light-primary dark:border-[#B6C4FF] dark:text-[#B6C4FF]"
                       : "border-transparent text-light-on-surface-variant dark:text-[#C4C5D5]"
-                  }`}
+                    }`}
                 >
                   Seguindo ({profile.followingCount})
                 </button>
@@ -1576,22 +1573,21 @@ const openFollowModal = async (tab: "followers" | "following") => {
                             {item.full_name}
                           </p>
                           {item.verified && (
-  <span
-    className={`material-symbols-outlined !text-[14px] leading-none shrink-0 ${
-      item.verified_type === "gold"
-        ? "text-[#D4AF37]"
-        : "text-[#1A73E8]"
-    }`}
-    style={{ fontVariationSettings: "'FILL' 1", fontSize: "14px" }}
-    title={
-      item.verified_type === "gold"
-        ? "Conta oficial verificada"
-        : "Perfil verificado"
-    }
-  >
-    verified
-  </span>
-)}
+                            <span
+                              className={`material-symbols-outlined !text-[14px] leading-none shrink-0 ${item.verified_type === "gold"
+                                  ? "text-[#D4AF37]"
+                                  : "text-[#1A73E8]"
+                                }`}
+                              style={{ fontVariationSettings: "'FILL' 1", fontSize: "14px" }}
+                              title={
+                                item.verified_type === "gold"
+                                  ? "Conta oficial verificada"
+                                  : "Perfil verificado"
+                              }
+                            >
+                              verified
+                            </span>
+                          )}
                         </div>
                         <p className="font-body text-label-md text-light-on-surface-variant dark:text-[#C4C5D5] truncate">
                           {item.role_line} · {item.unit_line}
@@ -1605,6 +1601,11 @@ const openFollowModal = async (tab: "followers" | "following") => {
           </div>
         </div>
       )}
+      <AvatarPreviewModal
+  src={isAvatarPreviewOpen ? profile.avatarUrl : null}
+  alt={profile.name}
+  onClose={() => setIsAvatarPreviewOpen(false)}
+/>
     </>
   );
 };

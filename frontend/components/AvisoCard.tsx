@@ -162,39 +162,67 @@ export function AvisoCard({
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [modalTab, confirmDeleteAviso, isDeletingAviso, previewImage]);
-
-  // Registra visualização única quando o aviso aparece na tela
+  
   useEffect(() => {
     const el = cardRef.current;
     if (!el || viewSentRef.current) return;
 
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const sendView = () => {
+      if (viewSentRef.current) return;
+      viewSentRef.current = true;
+      observer.disconnect();
+
+      fetch(`${API_URL}/avisos/${aviso.id}/view`, {
+        method: "POST",
+        credentials: "include",
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && typeof data.viewsCount === "number") {
+            setViewsCount(data.viewsCount);
+          }
+          if (data && Array.isArray(data.viewsList)) {
+            setViewsList(data.viewsList);
+          }
+        })
+        .catch(() => {});
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting && !viewSentRef.current) {
-          viewSentRef.current = true;
-          observer.disconnect();
+        const entry = entries[0];
+        if (!entry || viewSentRef.current) return;
 
-          fetch(`${API_URL}/avisos/${aviso.id}/view`, {
-            method: "POST",
-            credentials: "include",
-          })
-            .then((res) => (res.ok ? res.json() : null))
-            .then((data) => {
-              if (data && typeof data.viewsCount === "number") {
-                setViewsCount(data.viewsCount);
+        // Se o aviso for mais alto que a tela, aceita se pelo menos 30% dele estiver visível
+        const isTallCard = entry.boundingClientRect.height > window.innerHeight * 0.8;
+        const isEnoughVisible = isTallCard
+          ? entry.isIntersecting && entry.intersectionRatio >= 0.3
+          : entry.isIntersecting && entry.intersectionRatio >= 0.6;
+
+        if (isEnoughVisible) {
+          if (!timer) {
+            timer = setTimeout(() => {
+              if (document.visibilityState === "visible") {
+                sendView();
               }
-              if (data && Array.isArray(data.viewsList)) {
-                setViewsList(data.viewsList);
-              }
-            })
-            .catch(() => {});
+            }, 2000);
+          }
+        } else if (timer) {
+          clearTimeout(timer);
+          timer = null;
         }
       },
-      { threshold: 0.4 }
+      { threshold: [0.3, 0.6] }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+
+    return () => {
+      if (timer) clearTimeout(timer);
+      observer.disconnect();
+    };
   }, [aviso.id]);
 
   const handleToggleLike = async () => {
